@@ -1,0 +1,9 @@
+import sys, os
+sys.path.insert(0, os.path.dirname(__file__))
+import q1_4, q5_8, q9_11
+from groups import GROUPS
+import lib
+from collections import Counter
+lib.write(GROUPS, os.path.join(os.path.dirname(__file__), "..", "data", "questions.js"))
+c = Counter(q["g"] for q in lib.QUESTIONS)
+for gg in GROUPS: print(gg["id"], gg["title"], c[gg["id"]])
