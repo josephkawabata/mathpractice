@@ -69,6 +69,150 @@
   }
   function groupTitle(gid) { return GROUPS.filter(function (g) { return g.id === gid; })[0].title; }
 
+  var LATEX_WORD = {
+    alpha: "α", beta: "β", gamma: "γ", delta: "δ", Delta: "Δ", epsilon: "ε", varepsilon: "ε",
+    theta: "θ", lambda: "λ", mu: "μ", nu: "ν", xi: "ξ", pi: "π", rho: "ρ", sigma: "σ", Sigma: "Σ",
+    tau: "τ", phi: "φ", varphi: "φ", omega: "ω", Omega: "Ω", infty: "∞", times: "×", cdot: "·",
+    approx: "≈", sim: "~", leq: "≤", geq: "≥", neq: "≠", le: "≤", ge: "≥", ne: "≠", to: "to",
+    mid: "|", pm: "±", ln: "ln", log: "log", exp: "exp", sin: "sin", cos: "cos", tan: "tan",
+    sum: "sum", prod: "product", int: "∫", partial: "∂", nabla: "∇", ell: "ℓ", cdots: "…",
+    ldots: "…", dots: "…", quad: " ", qquad: " ", prime: "'"
+  };
+  var LATEX_SKIP = { left: 1, right: 1, big: 1, Big: 1, bigl: 1, bigr: 1, Bigl: 1, Bigr: 1, displaystyle: 1, textstyle: 1, limits: 1, nolimits: 1 };
+  function skipSpace(s, i) { while (i < s.length && s[i] === " ") i++; return i; }
+  function readGroup(s, i) {
+    i = skipSpace(s, i);
+    if (s[i] !== "{") return { body: "", next: i };
+    var depth = 0, start = i;
+    for (; i < s.length; i++) {
+      if (s[i] === "{") depth++;
+      else if (s[i] === "}") { depth--; if (depth === 0) return { body: s.slice(start + 1, i), next: i + 1 }; }
+    }
+    return { body: s.slice(start + 1), next: s.length };
+  }
+  function readAtom(s, i) {
+    i = skipSpace(s, i);
+    if (i >= s.length) return { body: "", next: i };
+    if (s[i] === "{") return readGroup(s, i);
+    if (s[i] === "\\") {
+      var m = /^\\[a-zA-Z]+/.exec(s.slice(i));
+      if (m) return { body: s.slice(i, i + m[0].length), next: i + m[0].length };
+      return { body: s.slice(i, Math.min(s.length, i + 2)), next: Math.min(s.length, i + 2) };
+    }
+    return { body: s[i], next: i + 1 };
+  }
+  function latexToText(src) {
+    var s = String(src).replace(/\\,/g, " ").replace(/\\;/g, " ").replace(/\\!/g, "").replace(/\\ /g, " ").replace(/~/g, " ");
+    var out = "", i = 0, guard = 0;
+    while (i < s.length && guard++ < s.length * 4) {
+      if (s[i] === "\\") {
+        var m = /^\\([a-zA-Z]+)/.exec(s.slice(i));
+        if (!m) { i += s[i + 1] === "\\" ? 2 : 1; continue; }
+        var name = m[1];
+        i += m[0].length;
+        if (name === "frac" || name === "dfrac" || name === "tfrac") {
+          var a = readAtom(s, i); i = a.next; var b = readAtom(s, i); i = b.next;
+          out += "(" + latexToText(a.body) + ")/(" + latexToText(b.body) + ")";
+          continue;
+        }
+        if (name === "sqrt") { var r = readAtom(s, i); i = r.next; out += "sqrt(" + latexToText(r.body) + ")"; continue; }
+        if (name === "mathrm" || name === "text" || name === "operatorname" || name === "mathbf" || name === "boldsymbol" || name === "mathbb" || name === "mathcal") {
+          var t = readAtom(s, i); i = t.next; out += latexToText(t.body); continue;
+        }
+        if (name === "hat" || name === "bar" || name === "tilde" || name === "overline") {
+          var h = readAtom(s, i); i = h.next;
+          out += latexToText(h.body) + (name === "hat" ? "-hat" : name === "tilde" ? "" : "-bar");
+          continue;
+        }
+        if (name === "begin" || name === "end") {
+          if (s[skipSpace(s, i)] === "{") { var g = readGroup(s, i); i = g.next; }
+          out += " ";
+          continue;
+        }
+        if (LATEX_SKIP[name]) continue;
+        var word = Object.prototype.hasOwnProperty.call(LATEX_WORD, name) ? LATEX_WORD[name] : name;
+        if (out && !/\s$/.test(out)) out += " ";
+        out += word;
+        continue;
+      }
+      if (s[i] === "{" || s[i] === "}") { i++; continue; }
+      if (s[i] === "&") { out += " "; i++; continue; }
+      out += s[i];
+      i++;
+    }
+    return out.replace(/\s+/g, " ").trim();
+  }
+  function plainPrompt(src) {
+    var s = String(src).replace(/<code>([\s\S]*?)<\/code>/gi, "$1").replace(/<[^>]+>/g, "");
+    s = s.replace(/\$\$([\s\S]*?)\$\$/g, function (_, m) { return " " + latexToText(m) + " "; });
+    s = s.replace(/\$([^$]+)\$/g, function (_, m) { return " " + latexToText(m) + " "; });
+    s = s.replace(/\s+/g, " ").replace(/\s+([,.;:!?])/g, "$1").trim();
+    return s;
+  }
+  function exerciseLabel(q) {
+    var text = plainPrompt(q.prompt);
+    if (!/[.!?]$/.test(text)) text += ".";
+    var s = status(q.id);
+    if (s === "solved") return text + " Solved.";
+    if (s === "tried") return text + " Tried.";
+    if (s === "revealed") return text + " Answer shown.";
+    return text;
+  }
+
+  var tip = el("div", { class: "tip", hidden: "hidden", "aria-hidden": "true" });
+  document.body.appendChild(tip);
+  var tipTimer = 0, tipAnchor = null;
+  function hideTip() {
+    clearTimeout(tipTimer);
+    tipTimer = 0;
+    tipAnchor = null;
+    tip.hidden = true;
+    tip.style.visibility = "";
+    tip.innerHTML = "";
+  }
+  function placeTip(anchor) {
+    if (!anchor || !anchor.isConnected) { hideTip(); return; }
+    var margin = 8, gap = 8;
+    var r = anchor.getBoundingClientRect();
+    var vw = window.innerWidth, vh = window.innerHeight;
+    if (r.bottom <= 0 || r.top >= vh || r.right <= 0 || r.left >= vw) { tip.hidden = true; return; }
+    tip.hidden = false;
+    tip.style.visibility = "hidden";
+    tip.style.left = "0px";
+    tip.style.top = "0px";
+    var w = tip.offsetWidth, h = tip.offsetHeight;
+    var left = r.left + (r.width - w) / 2;
+    var maxLeft = vw - w - margin;
+    if (left < margin) left = margin;
+    if (left > maxLeft) left = maxLeft < margin ? margin : maxLeft;
+    var top = r.bottom + gap;
+    if (top + h > vh - margin) {
+      var above = r.top - gap - h;
+      top = above >= margin ? above : Math.max(margin, vh - h - margin);
+    }
+    tip.style.left = Math.round(left) + "px";
+    tip.style.top = Math.round(top) + "px";
+    tip.style.visibility = "visible";
+  }
+  function scheduleTip(anchor, html, delay) {
+    clearTimeout(tipTimer);
+    tipTimer = setTimeout(function () {
+      if (!anchor.isConnected) return;
+      tipAnchor = anchor;
+      tip.innerHTML = html;
+      typeset(tip);
+      placeTip(anchor);
+    }, delay == null ? 80 : delay);
+  }
+  function bindTip(anchor, html) {
+    anchor.addEventListener("mouseenter", function () { scheduleTip(anchor, html, 80); });
+    anchor.addEventListener("mouseleave", hideTip);
+    anchor.addEventListener("focus", function () { scheduleTip(anchor, html, 0); });
+    anchor.addEventListener("blur", hideTip);
+  }
+  window.addEventListener("scroll", function () { if (tipAnchor) placeTip(tipAnchor); }, true);
+  window.addEventListener("resize", function () { if (tipAnchor) placeTip(tipAnchor); });
+
   /* ---------- checking ---------- */
   function mulberry(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   function parseNumber(s) {
@@ -110,6 +254,7 @@
   /* ---------- views ---------- */
   function renderHome() {
     document.title = "All the math you should still be able to do";
+    hideTip();
     app.innerHTML = "";
     var intro = el("section", { class: "intro" });
     intro.innerHTML =
@@ -120,7 +265,6 @@
     app.appendChild(intro);
 
     var bar = el("section", { class: "filterbar", "aria-label": "Course filter" });
-    bar.appendChild(el("div", { class: "label" }, "Show exercises for"));
     var chips = el("div", { class: "filters" });
     function mk(id, label, title) {
       var b = el("button", { type: "button", class: "fbtn" + (filter === id ? " on" : ""), "data-course": id, title: title || label }, label);
@@ -130,8 +274,6 @@
     mk("all", "All courses");
     COURSES.forEach(function (c) { mk(c.id, c.name.replace(" ", "\u00a0"), c.name + " " + c.full); });
     bar.appendChild(chips);
-    var shown = QS.filter(inFilter), solved = shown.filter(function (q) { return status(q.id) === "solved"; }).length;
-    bar.appendChild(el("div", { class: "count", id: "filter-count" }, shown.length + " exercises shown, " + solved + " solved"));
     if (filter !== "all") {
       var c = COURSES.filter(function (x) { return x.id === filter; })[0];
       bar.appendChild(el("div", { class: "coursename" }, c.name + ": " + c.full));
@@ -155,11 +297,10 @@
       sec.appendChild(cards);
       var list = groupQs(g.id).filter(inFilter);
       var grid = el("div", { class: "grid", role: "list" });
-      list.forEach(function (q, i) {
-        var n = i + 1;
+      list.forEach(function (q) {
         var a = el("a", { href: "#/q/" + q.id, role: "listitem", class: "sq s-" + status(q.id),
-          "aria-label": "Exercise " + n + ", " + status(q.id) + ", courses " + q.tags.join(" ") },
-          '<span class="n">' + n + '</span><span class="t">' + q.tags.join(" ") + "</span>");
+          "aria-label": exerciseLabel(q) });
+        bindTip(a, q.prompt);
         grid.appendChild(a);
       });
       sec.appendChild(grid);
@@ -172,6 +313,7 @@
   function renderQuestion(id) {
     var q = byId[id];
     if (!q) { location.hash = "#/"; return; }
+    hideTip();
     app.innerHTML = "";
     var place = placement(q);
     var idx = place.idx, total = place.total, list = place.list;
