@@ -18,7 +18,7 @@ h3{font-size:.95rem;margin:0 0 .4rem;text-transform:uppercase;letter-spacing:.03
 .fbtn.on{background:var(--blue);border-color:var(--blue);color:#fff}
 .count,.coursename{font-size:.85rem;color:var(--muted);margin-top:.4rem}
 .toc{display:flex;flex-wrap:wrap;gap:.4rem .8rem;margin:.5rem 0 1.5rem;font-size:.9rem}
-.toc a{color:var(--blue);text-decoration:none}.toc a:hover{text-decoration:underline}.toc a.dim{color:#9aa3af}
+.toc a{color:var(--blue);text-decoration:none}.toc a:hover{text-decoration:underline}
 .group{margin:0 0 2.2rem;scroll-margin-top:7rem}
 .cards{display:grid;grid-template-columns:2fr 1fr;gap:.8rem;margin-bottom:.9rem}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:.8rem 1rem}
@@ -31,7 +31,6 @@ h3{font-size:.95rem;margin:0 0 .4rem;text-transform:uppercase;letter-spacing:.03
 .sq.s-tried{background:var(--blue-soft);border-color:#9db9ef}
 .sq.s-solved{background:var(--green-soft);border-color:var(--green)}
 .sq.s-revealed{background:var(--amber-soft);border-color:#e3b25d}
-.empty{color:var(--muted);grid-column:1/-1;margin:0}
 .back{display:inline-block;margin:.3rem 0 .8rem;color:var(--blue);text-decoration:none}
 .qbox{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:1.1rem 1.2rem}
 .qmeta{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;color:var(--muted);font-size:.85rem;margin-bottom:.6rem}
@@ -80,7 +79,6 @@ button:disabled{opacity:.5;cursor:default}
 .intro p{color:#cfd6df}
 .fbtn{background:var(--card)}
 .fbtn.on{background:var(--blue);border-color:var(--blue);color:#0d1117}
-.toc a.dim{color:#5f6a78}
 .card.forget{background:#1d1c17}
 .sq{background:var(--card)}
 .sq.s-tried{border-color:#3f62a8}
