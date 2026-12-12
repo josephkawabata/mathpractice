@@ -1,6 +1,24 @@
 window.STILLMATH = {
  "groups": [
   {
+   "id": 0,
+   "title": "High school fundamentals",
+   "core": [
+    "Fraction and percent arithmetic, including percent change",
+    "Order of operations",
+    "Exponent rules and roots",
+    "Logarithm rules and solving exponential equations",
+    "Factoring and the quadratic formula",
+    "Linear systems of two equations",
+    "Linear and absolute-value inequalities",
+    "Functions: domain, composition and inverses",
+    "Slope and the equation of a line",
+    "Unit-circle values, SOH-CAH-TOA, and $\\sin^2\\theta+\\cos^2\\theta=1$",
+    "Arithmetic and geometric series, including annuity sums"
+   ],
+   "forget": "Synthetic division, conic-section forms, and memorizing obscure trig identities."
+  },
+  {
    "id": 1,
    "title": "Calculus and Taylor expansions",
    "core": [
@@ -1879,6 +1897,260 @@ window.STILLMATH = {
    "answer": 1,
    "show": "positive definite, so the stationary point is the unique minimizer",
    "sol": "$X'X$ is positive semidefinite and $\\lambda I$ is positive definite."
+  },
+  {
+   "id": "g0-1",
+   "g": 0,
+   "tags": [
+    "348",
+    "365",
+    "366",
+    "468",
+    "457",
+    "450"
+   ],
+   "type": "num",
+   "prompt": "Evaluate $\\dfrac{2}{3}+\\dfrac{3}{4}\\times\\dfrac{2}{5}-\\left(\\dfrac{1}{2}\\right)^{2}$, using the usual order of operations. A fraction is fine.",
+   "answer": 0.7166666666666667,
+   "tol": 1e-06,
+   "show": "\\frac{43}{60}",
+   "sol": "Powers and products come first: $\\left(\\frac12\\right)^2=\\frac14$ and $\\frac34\\cdot\\frac25=\\frac{3}{10}$. Then $\\frac23+\\frac{3}{10}-\\frac14=\\frac{43}{60}$."
+  },
+  {
+   "id": "g0-2",
+   "g": 0,
+   "tags": [
+    "348",
+    "365",
+    "366",
+    "468",
+    "457",
+    "450"
+   ],
+   "type": "num",
+   "prompt": "A salary of $4000$ rises by $10\\%$ and then falls by $10\\%$. What is the percent change from the original salary? Enter a negative number if it fell.",
+   "answer": -1.0,
+   "tol": 1e-06,
+   "show": "-1",
+   "sol": "After the rise the salary is $4000\\times 1.1=4400$. After the fall it is $4400\\times 0.9=3960$. The percent change is $100(3960-4000)/4000=-1$. Equal percent moves up and down do not cancel."
+  },
+  {
+   "id": "g0-3",
+   "g": 0,
+   "tags": [
+    "348",
+    "365",
+    "366",
+    "468",
+    "457",
+    "450"
+   ],
+   "type": "expr",
+   "prompt": "Simplify $\\dfrac{\\sqrt{48}\\,x^{5}}{\\sqrt{3}\\,x^{2}}$ for $x>0$. Enter an expression in $x$.",
+   "answer": "4*x^3",
+   "vars": [
+    "x"
+   ],
+   "dom": [
+    0.6,
+    2.4
+   ],
+   "show": "4 x^{3}",
+   "sol": "$\\sqrt{48}/\\sqrt{3}=\\sqrt{16}=4$ and $x^{5}/x^{2}=x^{3}$, so the product is $4x^{3}$."
+  },
+  {
+   "id": "g0-4",
+   "g": 0,
+   "tags": [
+    "348",
+    "365",
+    "366",
+    "468",
+    "457",
+    "450"
+   ],
+   "type": "num",
+   "prompt": "Solve $\\ln(2x)-\\ln(5)=\\ln(3)$. Enter $x$. A fraction is fine.",
+   "answer": 7.5,
+   "tol": 7.499999999999999e-06,
+   "show": "\\frac{15}{2}",
+   "sol": "The difference rule gives $\\ln(2x/5)=\\ln 3$, so $2x/5=3$ and $x=15/2$. Exponentiating both sides is the same step. The solution is positive, so both logarithms are defined."
+  },
+  {
+   "id": "g0-5",
+   "g": 0,
+   "tags": [
+    "348",
+    "365",
+    "366",
+    "468",
+    "457",
+    "450"
+   ],
+   "type": "mat",
+   "prompt": "Solve $2x^{2}-5x-3=0$. Enter the roots in increasing order as a row of two numbers. Fractions are fine.",
+   "rows": 1,
+   "cols": 2,
+   "answer": [
+    [
+     -0.5,
+     3.0
+    ]
+   ],
+   "tol": 1e-06,
+   "labels": null,
+   "show": "\\begin{bmatrix}- \\frac{1}{2}&3\\end{bmatrix}",
+   "sol": "The discriminant is $25+24=49$, so $x=(5\\pm 7)/4$. The roots are $-\\frac12$ and $3$. It also factors as $(2x+1)(x-3)$."
+  },
+  {
+   "id": "g0-6",
+   "g": 0,
+   "tags": [
+    "348",
+    "365",
+    "366",
+    "468",
+    "457",
+    "450"
+   ],
+   "type": "mat",
+   "prompt": "Solve $2x+3y=1$ and $x-y=2$. Enter $(x,y)$ as a column vector. Fractions are fine.",
+   "rows": 2,
+   "cols": 1,
+   "answer": [
+    [
+     1.4
+    ],
+    [
+     -0.6
+    ]
+   ],
+   "tol": 1e-06,
+   "labels": null,
+   "show": "\\begin{bmatrix}\\frac{7}{5}\\\\- \\frac{3}{5}\\end{bmatrix}",
+   "sol": "From the second equation, $x=y+2$. Substitute: $2(y+2)+3y=1$, so $5y=-3$. Thus $y=-\\frac35$ and $x=\\frac75$."
+  },
+  {
+   "id": "g0-7",
+   "g": 0,
+   "tags": [
+    "348",
+    "365",
+    "366",
+    "468",
+    "457",
+    "450"
+   ],
+   "type": "mat",
+   "prompt": "Solve $|2x-3|\\le 5$ by rewriting it as two linear inequalities. Enter the lower and upper endpoints of the solution interval, in that order.",
+   "rows": 1,
+   "cols": 2,
+   "answer": [
+    [
+     -1.0,
+     4.0
+    ]
+   ],
+   "tol": 1e-06,
+   "labels": null,
+   "show": "\\begin{bmatrix}-1&4\\end{bmatrix}",
+   "sol": "$-5\\le 2x-3\\le 5$. Add $3$: $-2\\le 2x\\le 8$. Divide by $2$: $-1\\le x\\le 4$."
+  },
+  {
+   "id": "g0-8",
+   "g": 0,
+   "tags": [
+    "348",
+    "365",
+    "366",
+    "468",
+    "457",
+    "450"
+   ],
+   "type": "expr",
+   "prompt": "Let $f(x)=\\sqrt{x}$, defined for $x\\ge 0$, and $g(x)=x+4$. Find a formula for $(f\\circ g)^{-1}(x)$.",
+   "answer": "x^2 - 4",
+   "vars": [
+    "x"
+   ],
+   "dom": [
+    0.6,
+    2.4
+   ],
+   "show": "x^{2} - 4",
+   "sol": "Compose first: $(f\\circ g)(x)=\\sqrt{x+4}$, which needs $x+4\\ge 0$. Set $y=\\sqrt{x+4}$ and square both sides to get $x=y^{2}-4$. The inverse formula is $x^{2}-4$."
+  },
+  {
+   "id": "g0-9",
+   "g": 0,
+   "tags": [
+    "348",
+    "365",
+    "366",
+    "468",
+    "457",
+    "450"
+   ],
+   "type": "num",
+   "prompt": "A line passes through $(1,-2)$ and $(4,5)$. Find its slope. A fraction is fine.",
+   "answer": 2.3333333333333335,
+   "tol": 2.3333333333333336e-06,
+   "show": "\\frac{7}{3}",
+   "sol": "Slope is $\\dfrac{5-(-2)}{4-1}=\\dfrac{7}{3}$. The line is $y+2=\\dfrac{7}{3}(x-1)$."
+  },
+  {
+   "id": "g0-10",
+   "g": 0,
+   "tags": [
+    "348",
+    "365",
+    "366",
+    "468",
+    "457",
+    "450"
+   ],
+   "type": "num",
+   "prompt": "Find $\\cos\\dfrac{2\\pi}{3}$. Use the $\\pi/3$ reference triangle with opposite $\\sqrt{3}$, adjacent $1$ and hypotenuse $2$, and keep the quadrant sign.",
+   "answer": -0.5,
+   "tol": 1e-06,
+   "show": "- \\frac{1}{2}",
+   "sol": "SOH-CAH-TOA on that triangle gives $\\cos(\\pi/3)=\\frac12$. Quadrant II makes cosine negative, so $\\cos(2\\pi/3)=-\\frac12$. Check the identity: $\\left(-\\frac12\\right)^{2}+\\left(\\frac{\\sqrt{3}}{2}\\right)^{2}=1$."
+  },
+  {
+   "id": "g0-11",
+   "g": 0,
+   "tags": [
+    "348",
+    "365",
+    "366",
+    "468",
+    "457",
+    "450"
+   ],
+   "type": "num",
+   "prompt": "Find the sum $5+8+11+\\cdots+62$.",
+   "answer": 670.0,
+   "tol": 0.00067,
+   "show": "670",
+   "sol": "The difference is $3$, and $(62-5)/3+1=20$ terms. $S=\\dfrac{20}{2}(5+62)=670$."
+  },
+  {
+   "id": "g0-12",
+   "g": 0,
+   "tags": [
+    "348",
+    "365",
+    "366",
+    "468",
+    "457",
+    "450"
+   ],
+   "type": "num",
+   "prompt": "An annuity pays $500$ at the end of each year for $4$ years. The interest rate is $5\\%$ per year. Find the present value. Give $2$ decimals.",
+   "answer": 1772.97525208118,
+   "tol": 0.01,
+   "show": "1772.98",
+   "sol": "This is a geometric series with first term $500/1.05$ and ratio $1/1.05$. The sum is $500\\dfrac{1-1.05^{-4}}{0.05}\\approx 1772.98$."
   }
  ]
 };
