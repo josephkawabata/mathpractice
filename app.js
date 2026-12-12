@@ -138,13 +138,7 @@
     }
     app.appendChild(bar);
 
-    var toc = el("nav", { class: "toc", "aria-label": "Skill groups" });
     var visible = GROUPS.filter(function (g) { return groupQs(g.id).some(inFilter); });
-    visible.forEach(function (g, gi) {
-      toc.appendChild(el("a", { href: "#/g" + g.id }, (gi + 1) + ". " + g.title));
-    });
-    app.appendChild(toc);
-
     visible.forEach(function (g, gi) {
       var sec = el("section", { class: "group", id: "g" + g.id });
       sec.appendChild(el("h2", null, '<span class="num">' + (gi + 1) + "</span> " + g.title));
