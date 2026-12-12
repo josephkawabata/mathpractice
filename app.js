@@ -49,7 +49,20 @@
   }
   function inFilter(q) { return filter === "all" || q.tags.indexOf(filter) >= 0; }
   function groupQs(gid) { return QS.filter(function (q) { return q.g === gid; }); }
-  function indexInGroup(q) { return groupQs(q.g).indexOf(q) + 1; }
+  // Strings always apply. Objects apply only when tags or courses include the filter.
+  function coreApplies(item) {
+    if (filter === "all" || !item || typeof item !== "object") return true;
+    var tags = item.tags || item.courses;
+    if (!tags || !tags.length) return true;
+    return tags.indexOf(filter) >= 0;
+  }
+  function coreHtml(item) { return typeof item === "string" ? item : (item.text || ""); }
+  function placement(q) {
+    var all = groupQs(q.g);
+    var list = all.filter(inFilter);
+    if (list.indexOf(q) < 0) list = all;
+    return { list: list, idx: list.indexOf(q) + 1, total: list.length };
+  }
   function courseChip(id) {
     var c = COURSES.filter(function (x) { return x.id === id; })[0];
     return '<span class="chip" title="' + c.name + ' ' + c.full + '">' + c.name.replace(" ", "&nbsp;") + "</span>";
@@ -126,33 +139,35 @@
     app.appendChild(bar);
 
     var toc = el("nav", { class: "toc", "aria-label": "Skill groups" });
-    GROUPS.forEach(function (g) {
-      var n = groupQs(g.id).filter(inFilter).length;
-      toc.appendChild(el("a", { href: "#/g" + g.id, class: n ? "" : "dim" }, g.id + ". " + g.title));
+    var visible = GROUPS.filter(function (g) { return groupQs(g.id).some(inFilter); });
+    visible.forEach(function (g, gi) {
+      toc.appendChild(el("a", { href: "#/g" + g.id }, (gi + 1) + ". " + g.title));
     });
     app.appendChild(toc);
 
-    GROUPS.forEach(function (g) {
+    visible.forEach(function (g, gi) {
       var sec = el("section", { class: "group", id: "g" + g.id });
-      sec.appendChild(el("h2", null, '<span class="num">' + g.id + "</span> " + g.title));
+      sec.appendChild(el("h2", null, '<span class="num">' + (gi + 1) + "</span> " + g.title));
       var cards = el("div", { class: "cards" });
-      var core = el("div", { class: "card core" }, "<h3>What you should still be able to do</h3>");
-      var ul = el("ul");
-      g.core.forEach(function (c) { ul.appendChild(el("li", null, c)); });
-      core.appendChild(ul);
-      cards.appendChild(core);
+      var bullets = g.core.filter(coreApplies);
+      if (bullets.length) {
+        var core = el("div", { class: "card core" }, "<h3>What you should still be able to do</h3>");
+        var ul = el("ul");
+        bullets.forEach(function (c) { ul.appendChild(el("li", null, coreHtml(c))); });
+        core.appendChild(ul);
+        cards.appendChild(core);
+      }
       cards.appendChild(el("div", { class: "card forget" }, "<h3>Safe to forget</h3><p>" + g.forget + "</p>"));
       sec.appendChild(cards);
-      var all = groupQs(g.id), list = all.filter(inFilter);
+      var list = groupQs(g.id).filter(inFilter);
       var grid = el("div", { class: "grid", role: "list" });
-      all.forEach(function (q, i) {
-        if (!inFilter(q)) return;
+      list.forEach(function (q, i) {
+        var n = i + 1;
         var a = el("a", { href: "#/q/" + q.id, role: "listitem", class: "sq s-" + status(q.id),
-          "aria-label": "Exercise " + (i + 1) + ", " + status(q.id) + ", courses " + q.tags.join(" ") },
-          '<span class="n">' + (i + 1) + '</span><span class="t">' + q.tags.join(" ") + "</span>");
+          "aria-label": "Exercise " + n + ", " + status(q.id) + ", courses " + q.tags.join(" ") },
+          '<span class="n">' + n + '</span><span class="t">' + q.tags.join(" ") + "</span>");
         grid.appendChild(a);
       });
-      if (!list.length) grid.appendChild(el("p", { class: "empty" }, "No exercises in this group for this course."));
       sec.appendChild(grid);
       app.appendChild(sec);
     });
@@ -164,7 +179,8 @@
     var q = byId[id];
     if (!q) { location.hash = "#/"; return; }
     app.innerHTML = "";
-    var idx = indexInGroup(q), total = groupQs(q.g).length;
+    var place = placement(q);
+    var idx = place.idx, total = place.total, list = place.list;
     document.title = "Exercise " + idx + ": " + groupTitle(q.g);
     var back = el("a", { class: "back", href: "#/g" + q.g }, "\u2190 " + groupTitle(q.g));
     app.appendChild(back);
@@ -217,10 +233,7 @@
     var reveal = el("div", { class: "reveal", id: "reveal", hidden: "hidden" });
     box.appendChild(reveal);
 
-    // navigation inside the current filter (falls back to all)
-    var list = groupQs(q.g).filter(inFilter);
-    if (list.indexOf(q) < 0) list = groupQs(q.g);
-    var pos = list.indexOf(q);
+    var pos = idx - 1;
     var nav = el("div", { class: "qnav" });
     var prev = pos > 0 ? list[pos - 1] : null, next = pos < list.length - 1 ? list[pos + 1] : null;
     nav.appendChild(prev ? el("a", { href: "#/q/" + prev.id, class: "navbtn", id: "prev" }, "\u2190 Previous") : el("span"));
