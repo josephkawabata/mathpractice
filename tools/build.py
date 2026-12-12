@@ -1,6 +1,6 @@
 import sys, os
 sys.path.insert(0, os.path.dirname(__file__))
-import q1_4, q5_8, q9_11
+import q1_4, q5_8, q9_11, q0
 from groups import GROUPS
 import lib
 from collections import Counter
